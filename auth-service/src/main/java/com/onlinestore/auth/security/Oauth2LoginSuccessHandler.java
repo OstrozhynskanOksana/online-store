@@ -13,13 +13,13 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.util.UriComponentsBuilder;
 
 @Component
-public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
+public class Oauth2LoginSuccessHandler implements AuthenticationSuccessHandler {
 
     private final AuthService authService;
     private final JwtService jwtService;
     private final String redirectUri;
 
-    public OAuth2LoginSuccessHandler(AuthService authService,
+    public Oauth2LoginSuccessHandler(AuthService authService,
                                      JwtService jwtService,
                                      @Value("${app.oauth2.redirect-uri}") String redirectUri) {
         this.authService = authService;
@@ -35,7 +35,7 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
         String email = oauth2User.getAttribute("email");
         String providerId = oauth2User.getName();
 
-        AuthEntity user = authService.processOAuth2User(email, providerId);
+        AuthEntity user = authService.processOauth2User(email, providerId);
         String jwt = jwtService.generateToken(user);
 
         String targetUrl = UriComponentsBuilder.fromUriString(redirectUri)

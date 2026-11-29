@@ -59,13 +59,13 @@ public class AuthService {
     }
 
     @Transactional
-    public AuthEntity processOAuth2User(String email, String providerId) {
+    public AuthEntity processOauth2User(String email, String providerId) {
         return authRepository.findByProviderAndProviderId(AuthProvider.GOOGLE, providerId)
                 .or(() -> authRepository.findByEmail(email))
-                .orElseGet(() -> registerOAuth2User(email, providerId));
+                .orElseGet(() -> registerOauth2User(email, providerId));
     }
 
-    private AuthEntity registerOAuth2User(String email, String providerId) {
+    private AuthEntity registerOauth2User(String email, String providerId) {
         AuthEntity entity = new AuthEntity();
         entity.setEmail(email);
         entity.setProvider(AuthProvider.GOOGLE);

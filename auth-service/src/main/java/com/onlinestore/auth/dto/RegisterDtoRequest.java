@@ -9,6 +9,7 @@ public record RegisterDtoRequest(@NotBlank(message = "The field have not to be b
                                  String email,
 
                                  @NotBlank(message = "The field have not to be blank")
-                                 @Size(min = 8, max = 100, message = "The password have to be between 8 and 100 size")
+                                 @Size(min = 8, max = 100,
+                                       message = "The password have to be between 8 and 100 size")
                                  String password) {
 }

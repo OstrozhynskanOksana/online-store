@@ -21,7 +21,8 @@ public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/register")
-    public ResponseEntity<AuthDtoResponse> register(@Valid @RequestBody RegisterDtoRequest request) {
+    public ResponseEntity<AuthDtoResponse> register(
+            @Valid @RequestBody RegisterDtoRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(request));
     }
 
