@@ -6,7 +6,18 @@ spring:
     name: auth-service
 
   config:
-    import: optional:file:.env[.properties]
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+
+  datasource:
+    url: ${AUTH_DB_URL:jdbc:postgresql://localhost:5432/auth_db}
+    username: ${AUTH_DB_USERNAME:onlinestore}
+    password: ${AUTH_DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
 
   security:
     oauth2:
