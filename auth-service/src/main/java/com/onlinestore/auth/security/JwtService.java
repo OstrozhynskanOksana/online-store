@@ -1,6 +1,6 @@
 package com.onlinestore.auth.security;
 
-import com.onlinestore.auth.entity.AuthEntity;
+import com.onlinestore.auth.entity.UserEntity;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
@@ -21,14 +21,15 @@ public class JwtService {
         this.expiration = expiration;
     }
 
-    public String generateToken(AuthEntity user) {
-        return Jwts
-                .builder()
+    public String generateToken(UserEntity user) {
+        Date now = new Date();
+        return Jwts.builder()
                 .subject(String.valueOf(user.getId()))
                 .claim("user", user.getEmail())
                 .claim("role", user.getRole().name())
                 .claim("tier", user.getTier().name())
-                .issuedAt(new Date()).expiration(new Date(System.currentTimeMillis() + expiration))
+                .issuedAt(now)
+                .expiration(new Date(now.getTime() + expiration))
                 .signWith(key)
                 .compact();
     }

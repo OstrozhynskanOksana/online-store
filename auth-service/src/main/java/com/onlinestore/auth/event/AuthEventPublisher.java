@@ -1,6 +1,6 @@
 package com.onlinestore.auth.event;
 
-import com.onlinestore.auth.entity.AuthEntity;
+import com.onlinestore.auth.entity.UserEntity;
 import lombok.RequiredArgsConstructor;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
@@ -13,7 +13,7 @@ public class AuthEventPublisher {
 
     private final KafkaTemplate<String, UserRegisteredEvent> kafkaTemplate;
 
-    public void publishUserRegistered(AuthEntity user) {
+    public void publishUserRegistered(UserEntity user) {
         UserRegisteredEvent event = new UserRegisteredEvent(
                 user.getId(),
                 user.getEmail(),

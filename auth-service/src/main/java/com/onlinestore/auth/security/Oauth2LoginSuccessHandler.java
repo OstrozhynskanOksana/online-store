@@ -1,6 +1,6 @@
 package com.onlinestore.auth.security;
 
-import com.onlinestore.auth.entity.AuthEntity;
+import com.onlinestore.auth.entity.UserEntity;
 import com.onlinestore.auth.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -35,7 +35,7 @@ public class Oauth2LoginSuccessHandler implements AuthenticationSuccessHandler {
         String email = oauth2User.getAttribute("email");
         String providerId = oauth2User.getName();
 
-        AuthEntity user = authService.processOauth2User(email, providerId);
+        UserEntity user = authService.processOauth2User(email, providerId);
         String jwt = jwtService.generateToken(user);
 
         String targetUrl = UriComponentsBuilder.fromUriString(redirectUri)

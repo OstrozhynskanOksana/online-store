@@ -7,7 +7,6 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import lombok.Getter;
@@ -18,8 +17,8 @@ import lombok.Setter;
 @NoArgsConstructor
 @Getter
 @Setter
-@Table(name = "credentials")
-public class AuthEntity {
+@Table(name = "users")
+public class UserEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,37 +27,22 @@ public class AuthEntity {
     @Column(nullable = false, unique = true)
     private String email;
 
-    @Column
     private String password;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private Role role;
+    private Role role = Role.USER;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private MembershipTier tier;
+    private MembershipTier tier = MembershipTier.REGULAR;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private AuthProvider provider;
+    private AuthProvider provider = AuthProvider.LOCAL;
 
     private String providerId;
 
     @Column(nullable = false)
-    private Instant createdAt;
-
-    @PrePersist
-    void onCreate() {
-        createdAt = Instant.now();
-        if (role == null) {
-            role = Role.USER;
-        }
-        if (tier == null) {
-            tier = MembershipTier.REGULAR;
-        }
-        if (provider == null) {
-            provider = AuthProvider.LOCAL;
-        }
-    }
+    private Instant createdAt = Instant.now();
 }
