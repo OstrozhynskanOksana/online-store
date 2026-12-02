@@ -11,13 +11,20 @@ spring:
       - optional:file:../.env[.properties]
 
   datasource:
-    url: ${AUTH_DB_URL:jdbc:postgresql://localhost:5432/auth_db}
-    username: ${AUTH_DB_USERNAME:onlinestore}
+    url: ${AUTH_DB_URL}
+    username: ${AUTH_DB_USERNAME}
     password: ${AUTH_DB_PASSWORD}
 
   jpa:
     hibernate:
       ddl-auto: validate
+
+  kafka:
+    producer:
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+        max.block.ms: 5000
 
   security:
     oauth2:
