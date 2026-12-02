@@ -25,7 +25,7 @@ Microservice-based online store: Spring Boot 4.2, Gradle (multi-module, Kotlin D
 | Gateway | Spring Cloud Gateway (WebFlux), Spring Security OAuth2 Resource Server |
 | REST | Spring Web MVC, Bean Validation, springdoc-openapi 3.2 |
 | Service-to-service REST | Spring RestClient |
-| Security | Spring Security, Spring Security OAuth2 JOSE |
+| Security | Spring Security, OAuth2 Client (Google), JJWT |
 | PostgreSQL | Spring Data JPA, Flyway, PostgreSQL 17 |
 | MongoDB | Spring Data MongoDB, MongoDB 8.0 |
 | Messaging | Apache Kafka 4.1, Spring for Apache Kafka |
