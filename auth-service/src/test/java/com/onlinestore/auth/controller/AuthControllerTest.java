@@ -68,6 +68,16 @@ class AuthControllerTest {
     }
 
     @Test
+    void loginReturnsToken() throws Exception {
+        when(authService.login(any()))
+                .thenReturn(new AuthDtoResponse("user@example.com", "jwt"));
+
+        send("/auth/login", VALID_BODY)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.jwt").value("jwt"));
+    }
+
+    @Test
     void loginReturnsUnauthorizedForBadCredentials() throws Exception {
         when(authService.login(any())).thenThrow(new InvalidCredentialsException());
 
