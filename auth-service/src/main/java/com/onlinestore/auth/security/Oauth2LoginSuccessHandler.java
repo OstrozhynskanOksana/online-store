@@ -1,31 +1,29 @@
 package com.onlinestore.auth.security;
 
+import com.onlinestore.auth.dto.AuthDtoResponse;
 import com.onlinestore.auth.entity.UserEntity;
+import com.onlinestore.auth.exception.EmailAlreadyExistsException;
 import com.onlinestore.auth.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import org.springframework.beans.factory.annotation.Value;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
-import org.springframework.web.util.UriComponentsBuilder;
+import tools.jackson.databind.json.JsonMapper;
 
+@Slf4j
 @Component
+@RequiredArgsConstructor
 public class Oauth2LoginSuccessHandler implements AuthenticationSuccessHandler {
 
     private final AuthService authService;
     private final JwtService jwtService;
-    private final String redirectUri;
-
-    public Oauth2LoginSuccessHandler(AuthService authService,
-                                     JwtService jwtService,
-                                     @Value("${app.oauth2.redirect-uri}") String redirectUri) {
-        this.authService = authService;
-        this.jwtService = jwtService;
-        this.redirectUri = redirectUri;
-    }
+    private final JsonMapper jsonMapper;
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request,
@@ -33,15 +31,28 @@ public class Oauth2LoginSuccessHandler implements AuthenticationSuccessHandler {
                                         Authentication authentication) throws IOException {
         OAuth2User oauth2User = (OAuth2User) authentication.getPrincipal();
         String email = oauth2User.getAttribute("email");
-        String providerId = oauth2User.getName();
+        Object emailVerified = oauth2User.getAttribute("email_verified");
 
-        UserEntity user = authService.processOauth2User(email, providerId);
-        String jwt = jwtService.generateToken(user);
+        if (email == null || !Boolean.TRUE.equals(emailVerified)) {
+            log.warn("OAuth2 login rejected: email missing or not verified, providerId={}",
+                    oauth2User.getName());
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
 
-        String targetUrl = UriComponentsBuilder.fromUriString(redirectUri)
-                .queryParam("token", jwt)
-                .build()
-                .toUriString();
-        response.sendRedirect(targetUrl);
+        try {
+            UserEntity user = authService.processOauth2User(email, oauth2User.getName());
+            String jwt = jwtService.generateToken(user);
+            log.info("OAuth2 login succeeded: userId={}", user.getId());
+
+            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+            jsonMapper.writeValue(
+                    response.getOutputStream(),
+                    new AuthDtoResponse(user.getEmail(), jwt));
+        } catch (EmailAlreadyExistsException ex) {
+            log.info("OAuth2 login rejected: email already registered with another provider, "
+                    + "providerId={}", oauth2User.getName());
+            response.sendError(HttpServletResponse.SC_CONFLICT);
+        }
     }
 }
